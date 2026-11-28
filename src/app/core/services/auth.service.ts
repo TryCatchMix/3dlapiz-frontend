@@ -160,6 +160,17 @@ export class AuthService {
     );
   }
 
+  verifyEmail(id: string, hash: string): Observable<AuthResponse> {
+    return this.http.get<AuthResponse>(`${this.apiUrl}/email/verify/${id}/${hash}`).pipe(
+      catchError((err) =>
+        throwError(() => ({
+          error: err.error?.message || 'Email verification failed',
+          data: err.error,
+        }))
+      )
+    );
+  }
+
   verifyToken(): Observable<boolean> {
     return this.http.get(`${this.apiUrl}/verify-token`).pipe(
       map(() => true),

@@ -53,6 +53,22 @@ export const routes: Routes = [
   },
 
   {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./features/auth/reset_password/reset-password.component').then(
+        (m) => m.ResetPasswordComponent,
+      ),
+  },
+
+  {
+    path: 'verify-email',
+    loadComponent: () =>
+      import('./features/auth/verify_email/verify-email.component').then(
+        (m) => m.VerifyEmailComponent,
+      ),
+  },
+
+  {
     path: 'privacy-policy',
     loadComponent: () =>
       import('./shared/legal/privacy-policy/privacy-policy.component').then(
