@@ -45,8 +45,11 @@
             <dd class="font-medium text-right">{{ o.shipping_info?.phone || '—' }}</dd>
           </div>
           <div class="flex justify-between">
-            <dt class="text-gray-500">User ID</dt>
-            <dd class="font-mono text-xs text-right">{{ o.user_id }}</dd>
+            <dt class="text-gray-500">Cuenta</dt>
+            <dd *ngIf="o.user_id" class="font-mono text-xs text-right">{{ o.user_id }}</dd>
+            <dd *ngIf="!o.user_id" class="text-right">
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">Invitado</span>
+            </dd>
           </div>
         </dl>
       </div>
@@ -56,9 +59,11 @@
         <div class="text-sm space-y-1">
           <p class="font-medium">{{ o.shipping_info?.fullName }}</p>
           <p>{{ o.shipping_info?.address }}</p>
-          <p>{{ o.shipping_info?.postalCode }} {{ o.shipping_info?.city }}</p>
+          <p *ngIf="o.shipping_info?.address2">{{ o.shipping_info.address2 }}</p>
+          <p>{{ o.shipping_info?.postalCode }} {{ o.shipping_info?.city }}<span *ngIf="o.shipping_info?.province">, {{ o.shipping_info.province }}</span></p>
           <p>{{ countryName(o.shipping_info?.country_code) }} ({{ o.shipping_info?.country_code }})</p>
           <p *ngIf="o.shipping_info?.phone" class="text-gray-500">📞 {{ o.shipping_info.phone }}</p>
+          <p *ngIf="o.notes" class="pt-2 text-gray-700"><span class="font-semibold">Notas:</span> {{ o.notes }}</p>
         </div>
       </div>
     </div>

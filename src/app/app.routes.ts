@@ -113,20 +113,25 @@ export const routes: Routes = [
   {
     path: 'order-success',
     component: OrderSuccessComponent,
-    canActivate: [authGuard],
+  },
+
+  {
+    path: 'order-tracking/:id',
+    loadComponent: () =>
+      import('./features/order/order-tracking/order-tracking.component').then(
+        (m) => m.OrderTrackingComponent,
+      ),
   },
 
   {
     path: 'checkout',
     component: CheckoutComponent,
-    canActivate: [authGuard],
   },
 
   {
     path: 'cart',
     loadComponent: () =>
       import('./features/cart/cart.component').then((m) => m.CartComponent),
-    canActivate: [authGuard],
   },
 
   {

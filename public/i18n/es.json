@@ -125,7 +125,24 @@
     "DISCOUNT_VALIDATING": "Validando…",
     "DISCOUNT_REMOVE": "Quitar",
     "DISCOUNT_APPLIED": "Código {{ code }} aplicado: {{ percentage }}% de descuento",
-    "DISCOUNT_LINE": "Descuento ({{ code }})"
+    "DISCOUNT_LINE": "Descuento ({{ code }})",
+    "FIELD_ADDRESS2": "Piso, puerta, escalera…",
+    "FIELD_PROVINCE": "Provincia / región",
+    "FIELD_NOTES": "Notas del pedido",
+    "NOTES_PLACEHOLDER": "Indicaciones para la entrega, horario, etc.",
+    "OPTIONAL": "opcional",
+    "ERROR_ADDRESS2_TOO_LONG": "Máximo 120 caracteres",
+    "ERROR_PROVINCE_REQUIRED": "La provincia es obligatoria",
+    "ERROR_NOTES_TOO_LONG": "Máximo 500 caracteres",
+    "TERMS_PREFIX": "He leído y acepto los",
+    "TERMS_LINK": "términos y condiciones",
+    "TERMS_AND": "y la",
+    "PRIVACY_LINK": "política de privacidad",
+    "ERROR_TERMS_REQUIRED": "Debes aceptar los términos y la política de privacidad",
+    "GUEST_NOTICE": "Estás comprando como invitado. Te enviaremos la confirmación y un enlace de seguimiento al email que indiques.",
+    "GUEST_LOGIN": "¿Tienes cuenta? Inicia sesión",
+    "ERROR_GENERIC": "No se pudo iniciar el pago. Inténtalo de nuevo.",
+    "ERROR_TOO_MANY": "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
   },
 
   "ORDERS": {
@@ -319,5 +336,13 @@
     "GLUE_LABEL": "Pegado",
     "GLUE_TEXT": "Usar únicamente pegamento de cianoacrilato."
   }
-}
+},
+
+  "ORDER_TRACKING": {
+    "NOTES": "Notas",
+    "BACK_HOME": "Volver al inicio",
+    "ERROR_INVALID_LINK": "El enlace del pedido no es válido.",
+    "ERROR_EXPIRED_LINK": "Este enlace no es válido o ha caducado. Escríbenos y te ayudamos con tu pedido.",
+    "ERROR_LOADING": "No se pudo cargar el pedido. Inténtalo de nuevo más tarde."
+  }
 }

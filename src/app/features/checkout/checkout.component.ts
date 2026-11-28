@@ -1,4 +1,4 @@
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CartItem, CartService } from '../../core/services/cart.service';
 import { Component, OnInit, inject } from '@angular/core';
 import {
@@ -20,6 +20,7 @@ import { PriceEurPipe } from '../../shared/pipes/price-eur.pipe';
 import { ShippingService } from '../../core/services/shipping.service';
 import { StripeService } from '../../core/services/stripe.service';
 import { TranslateModule } from '@ngx-translate/core';
+import { VariantBadgeComponent } from '../../shared/components/variant-badge/variant-badge.component';
 import { environment } from '../../../environments/environment';
 
 interface AppliedDiscount {
@@ -37,6 +38,8 @@ interface AppliedDiscount {
     FormsModule,
     TranslateModule,
     PriceEurPipe,
+    RouterModule,
+    VariantBadgeComponent,
   ],
   templateUrl: './checkout.component.html',
   styleUrls: ['./checkout.component.scss'],
@@ -51,6 +54,8 @@ export class CheckoutComponent implements OnInit {
   shippingForm!: FormGroup;
   currentStep = 1;
   isSubmitting = false;
+  submitError = '';
+  isGuest = true;
 
   // Descuento
   discountCode = '';
@@ -91,12 +96,7 @@ export class CheckoutComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    if (!this.authService.isLoggedIn()) {
-      this.router.navigate(['/login'], {
-        queryParams: { returnUrl: '/checkout' },
-      });
-      return;
-    }
+    this.isGuest = !this.authService.isLoggedIn();
 
     this.cartService.cartItems$.subscribe((items) => {
       this.cartItems = items;
@@ -115,7 +115,7 @@ export class CheckoutComponent implements OnInit {
   }
 
   private initShippingForm(): void {
-    const user = this.authService.currentUser();
+    const user = this.isGuest ? null : this.authService.currentUser();
 
     this.shippingForm = this.fb.group({
       fullName: [
@@ -123,9 +123,11 @@ export class CheckoutComponent implements OnInit {
         Validators.required,
       ],
       email: [user?.email || '', [Validators.required, Validators.email]],
-      address: [user?.street || '', Validators.required],
-      city: [user?.city || '', Validators.required],
-      postalCode: [user?.postal_code || '', Validators.required],
+      address: [user?.street || '', [Validators.required, Validators.maxLength(255)]],
+      address2: ['', Validators.maxLength(120)],
+      city: [user?.city || '', [Validators.required, Validators.maxLength(100)]],
+      province: [user?.state || '', [Validators.required, Validators.maxLength(100)]],
+      postalCode: [user?.postal_code || '', [Validators.required, Validators.maxLength(20)]],
       country_code: [
         user?.country_code?.toUpperCase() || 'ES',
         [Validators.required, Validators.pattern(/^[A-Z]{2}$/)],
@@ -134,6 +136,8 @@ export class CheckoutComponent implements OnInit {
         user?.phone_number || '',
         [Validators.required, Validators.pattern(/^\+?[\d\s\-().]{7,20}$/)],
       ],
+      notes: ['', Validators.maxLength(500)],
+      terms_accepted: [false, Validators.requiredTrue],
     });
 
     // Calcular precio inicial y al cambiar país
@@ -211,9 +215,14 @@ export class CheckoutComponent implements OnInit {
 
   proceedToStripeCheckout(): void {
     this.isSubmitting = true;
+    this.submitError = '';
+
+    const { notes, terms_accepted, ...shippingInfo } = this.shippingForm.value;
 
     const orderData = {
-      shipping_info: this.shippingForm.value,
+      shipping_info: shippingInfo,
+      notes: notes?.trim() || null,
+      terms_accepted,
       items: this.cartItems.map((item) => ({
         product_id: item.id,
         quantity: item.quantity,
@@ -224,20 +233,41 @@ export class CheckoutComponent implements OnInit {
 
     this.stripeService.createPaymentSession(orderData).subscribe({
       next: async (response) => {
-        this.isSubmitting = false;
         if (response?.session_id) {
+          if (response.guest_token) {
+            this.stripeService.saveGuestToken(
+              response.session_id,
+              response.guest_token,
+            );
+          }
           const result = await this.stripeService.redirectToCheckout(
             response.session_id,
           );
-          if (result?.error)
-            console.error('Error al redirigir a Stripe:', result.error);
+          if (result?.error) {
+            this.isSubmitting = false;
+            this.submitError = result.error.message ?? 'CHECKOUT.ERROR_GENERIC';
+          }
+        } else {
+          this.isSubmitting = false;
+          this.submitError = 'CHECKOUT.ERROR_GENERIC';
         }
       },
       error: (err) => {
         this.isSubmitting = false;
-        console.error('Error al crear la sesión de pago', err);
+        this.submitError = this.extractError(err);
       },
     });
+  }
+
+  private extractError(err: any): string {
+    const body = err?.error;
+    if (body?.error) return body.error;
+    if (body?.errors) {
+      const first = Object.values(body.errors)[0] as string[] | undefined;
+      if (first?.length) return first[0];
+    }
+    if (err?.status === 429) return 'CHECKOUT.ERROR_TOO_MANY';
+    return 'CHECKOUT.ERROR_GENERIC';
   }
 
   private confirmPayment(sessionId: string): void {
@@ -248,6 +278,7 @@ export class CheckoutComponent implements OnInit {
         this.isSubmitting = false;
 
         if (response && response.success) {
+          this.stripeService.clearGuestToken(sessionId);
           this.cartService.clearCart();
           this.router.navigate(['/order-success'], {
             state: { order: response.order },

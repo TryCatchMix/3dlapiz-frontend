@@ -35,6 +35,19 @@
           {{ "CHECKOUT.SHIPPING_TITLE" | translate }}
         </h2>
 
+        <div
+          *ngIf="isGuest"
+          class="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900"
+        >
+          {{ "CHECKOUT.GUEST_NOTICE" | translate }}
+          <a
+            routerLink="/login"
+            [queryParams]="{ returnUrl: '/checkout' }"
+            class="font-semibold underline"
+            >{{ "CHECKOUT.GUEST_LOGIN" | translate }}</a
+          >
+        </div>
+
         <form
           [formGroup]="shippingForm"
           (ngSubmit)="nextStep()"
@@ -114,7 +127,33 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1">
+            <div>
+              <label
+                for="address2"
+                class="block text-sm font-medium text-gray-700 mb-1"
+              >
+                {{ "CHECKOUT.FIELD_ADDRESS2" | translate }} <span class="text-gray-400">({{ "CHECKOUT.OPTIONAL" | translate }})</span>
+              </label>
+              <input
+                type="text"
+                id="address2"
+                formControlName="address2"
+                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <div
+                *ngIf="
+                  shippingForm.get('address2')?.invalid &&
+                  shippingForm.get('address2')?.touched
+                "
+                class="text-red-500 text-sm mt-1"
+              >
+                {{ "CHECKOUT.ERROR_ADDRESS2_TOO_LONG" | translate }}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label
                 for="city"
@@ -136,6 +175,30 @@
                 class="text-red-500 text-sm mt-1"
               >
                 {{ "CHECKOUT.ERROR_CITY_REQUIRED" | translate }}
+              </div>
+            </div>
+
+            <div>
+              <label
+                for="province"
+                class="block text-sm font-medium text-gray-700 mb-1"
+              >
+                {{ "CHECKOUT.FIELD_PROVINCE" | translate }}
+              </label>
+              <input
+                type="text"
+                id="province"
+                formControlName="province"
+                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <div
+                *ngIf="
+                  shippingForm.get('province')?.invalid &&
+                  shippingForm.get('province')?.touched
+                "
+                class="text-red-500 text-sm mt-1"
+              >
+                {{ "CHECKOUT.ERROR_PROVINCE_REQUIRED" | translate }}
               </div>
             </div>
 
@@ -215,6 +278,72 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-1">
+            <div>
+              <label
+                for="notes"
+                class="block text-sm font-medium text-gray-700 mb-1"
+              >
+                {{ "CHECKOUT.FIELD_NOTES" | translate }} <span class="text-gray-400">({{ "CHECKOUT.OPTIONAL" | translate }})</span>
+              </label>
+              <textarea
+                id="notes"
+                formControlName="notes"
+                rows="3"
+                maxlength="500"
+                [placeholder]="'CHECKOUT.NOTES_PLACEHOLDER' | translate"
+                class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              ></textarea>
+              <div
+                *ngIf="
+                  shippingForm.get('notes')?.invalid &&
+                  shippingForm.get('notes')?.touched
+                "
+                class="text-red-500 text-sm mt-1"
+              >
+                {{ "CHECKOUT.ERROR_NOTES_TOO_LONG" | translate }}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="flex items-start gap-2 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                id="terms_accepted"
+                formControlName="terms_accepted"
+                class="mt-1 h-4 w-4 rounded border-gray-300"
+              />
+              <span>
+                {{ "CHECKOUT.TERMS_PREFIX" | translate }}
+                <a routerLink="/terms-conditions" target="_blank" class="underline">{{
+                  "CHECKOUT.TERMS_LINK" | translate
+                }}</a>
+                {{ "CHECKOUT.TERMS_AND" | translate }}
+                <a routerLink="/privacy-policy" target="_blank" class="underline">{{
+                  "CHECKOUT.PRIVACY_LINK" | translate
+                }}</a>
+              </span>
+            </label>
+            <div
+              *ngIf="
+                shippingForm.get('terms_accepted')?.invalid &&
+                shippingForm.get('terms_accepted')?.touched
+              "
+              class="text-red-500 text-sm mt-1"
+            >
+              {{ "CHECKOUT.ERROR_TERMS_REQUIRED" | translate }}
+            </div>
+          </div>
+
+          <div
+            *ngIf="submitError"
+            role="alert"
+            class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            {{ submitError | translate }}
+          </div>
+
           <div class="flex justify-end mt-6">
             <button
               type="submit"
@@ -275,6 +404,7 @@
             </div>
             <div class="flex-1">
               <h4 class="font-medium">{{ item.name }}</h4>
+              <app-variant-badge [variant]="item.variant" />
               <div class="text-sm text-gray-600">
                 {{
                   "CHECKOUT.QUANTITY_SHORT"

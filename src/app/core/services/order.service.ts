@@ -10,6 +10,7 @@ export interface OrderItem {
   product_id: string;
   quantity: number;
   price: number;
+  variant?: 'painted' | 'unpainted';
   product_name?: string;
   product_image?: string;
   product?: {
@@ -25,7 +26,8 @@ export interface OrderItem {
 export interface Order {
   id: string;
   order_number: string;
-  user_id: string;
+  user_id: string | null;
+  notes?: string | null;
   status: 'pending' | 'processing' | 'paid' | 'shipped' | 'delivered' | 'cancelled';
   payment_status: 'pending' | 'paid' | 'failed' | 'cancelled';
   total: number;
@@ -58,6 +60,13 @@ export class OrderService {
   getUserOrders(): Observable<Order[]> {
     return this.http.get<ApiResponse<Order[]>>(`${this.apiUrl}/my-orders`).pipe(
       map(response => response.orders || [])
+    );
+  }
+
+  getGuestOrder(orderId: string, expires: string, signature: string): Observable<Order> {
+    return this.http.get<Order>(
+      `${environment.API_URL}/guest-orders/${encodeURIComponent(orderId)}`,
+      { params: { expires, signature } },
     );
   }
 

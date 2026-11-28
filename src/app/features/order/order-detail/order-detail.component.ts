@@ -6,11 +6,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PriceEurPipe } from '../../../shared/pipes/price-eur.pipe';
 import { TranslateModule } from '@ngx-translate/core';
+import { VariantBadgeComponent } from '../../../shared/components/variant-badge/variant-badge.component';
 
 @Component({
   selector: 'app-order-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, PriceEurPipe],
+  imports: [CommonModule, RouterModule, FormsModule, TranslateModule, PriceEurPipe, VariantBadgeComponent],
   templateUrl: './order-detail.component.html',
   styleUrls: ['./order-detail.component.scss']
 })

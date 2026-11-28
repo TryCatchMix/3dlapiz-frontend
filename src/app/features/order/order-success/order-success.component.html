@@ -16,10 +16,13 @@
         Hemos recibido tu pedido <strong>#{{ o.order_number }}</strong>.
         Te enviaremos un email cuando esté listo para enviar.
       </p>
+      <p *ngIf="trackingUrl()" class="text-sm text-gray-500 mb-6">
+        Como has comprado sin cuenta, te hemos enviado por email un enlace para consultar tu pedido en cualquier momento.
+      </p>
 
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
         <button (click)="goToOrders()" class="px-5 py-2.5 rounded-lg bg-primaryText text-primaryWithBg font-medium">
-          Ver mis pedidos
+          {{ trackingUrl() ? 'Ver mi pedido' : 'Ver mis pedidos' }}
         </button>
         <button (click)="goToHome()" class="px-5 py-2.5 rounded-lg border border-gray-300">
           Volver al inicio

@@ -20,6 +20,7 @@ export class OrderSuccessComponent implements OnInit {
   loading = signal(true);
   success = signal(false);
   order = signal<any>(null);
+  trackingUrl = signal<string | null>(null);
   errorMessage = signal('');
 
   ngOnInit(): void {
@@ -35,7 +36,9 @@ export class OrderSuccessComponent implements OnInit {
       next: (res) => {
         if (res?.success) {
           this.order.set(res.order);
+          this.trackingUrl.set(res.tracking_url ?? null);
           this.success.set(true);
+          this.stripeService.clearGuestToken(sessionId);
           this.cartService.clearCart();
         } else {
           this.errorMessage.set(res?.message ?? 'No se pudo confirmar el pago.');
@@ -51,6 +54,11 @@ export class OrderSuccessComponent implements OnInit {
   }
 
   goToOrders(): void {
+    const trackingUrl = this.trackingUrl();
+    if (trackingUrl) {
+      this.router.navigateByUrl(trackingUrl);
+      return;
+    }
     this.router.navigate(['/orders']);
   }
 

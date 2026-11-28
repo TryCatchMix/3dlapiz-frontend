@@ -1,0 +1,80 @@
+<div class="max-w-3xl mx-auto px-4 py-8">
+  <div *ngIf="loading()" class="flex justify-center items-center py-20">
+    <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600"></div>
+  </div>
+
+  <div
+    *ngIf="!loading() && errorKey()"
+    role="alert"
+    class="bg-red-50 border border-red-200 rounded-lg p-6 text-center"
+  >
+    <p class="text-red-800 mb-4">{{ errorKey()! | translate }}</p>
+    <a routerLink="/" class="underline">{{ "ORDER_TRACKING.BACK_HOME" | translate }}</a>
+  </div>
+
+  <div *ngIf="!loading() && order() as o" class="space-y-6">
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-bold">
+            {{ "ORDERS.ORDER_NUMBER" | translate: { number: o.order_number } }}
+          </h1>
+          <p class="text-sm text-gray-500">
+            {{ "ORDERS.DETAIL.PLACED_ON" | translate: { date: (o.created_at | date: "dd/MM/yyyy HH:mm") } }}
+          </p>
+        </div>
+        <span
+          class="px-4 py-2 rounded-full text-sm font-semibold inline-block self-start"
+          [ngClass]="statusColor(o.status)"
+        >
+          {{ statusLabel(o.status) }}
+        </span>
+      </div>
+    </div>
+
+    <div *ngIf="o.tracking_number" class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+      <h2 class="font-semibold mb-1">📦 {{ "ORDERS.DETAIL.TRACKING_TITLE" | translate }}</h2>
+      <p class="text-sm">
+        {{ "ORDERS.DETAIL.TRACKING_CARRIER" | translate }}: <strong>{{ o.shipping_carrier }}</strong>
+      </p>
+      <p class="text-sm">
+        {{ "ORDERS.DETAIL.TRACKING_NUMBER" | translate }}: <strong>{{ o.tracking_number }}</strong>
+      </p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <h2 class="text-xl font-bold mb-4">{{ "ORDERS.DETAIL.PRODUCTS_TITLE" | translate }}</h2>
+      <div
+        *ngFor="let item of o.items"
+        class="flex justify-between py-3 border-b border-gray-200 last:border-b-0"
+      >
+        <div>
+          <p class="font-semibold">
+            {{ item.product_name }}
+            <app-variant-badge class="ml-1" [variant]="item.variant" />
+          </p>
+          <p class="text-sm text-gray-600">
+            {{ "ORDERS.PRODUCT_LINE" | translate: { count: item.quantity, price: (item.price | priceEur) } }}
+          </p>
+        </div>
+        <p class="font-bold">{{ item.quantity * item.price | priceEur }}</p>
+      </div>
+      <div class="flex justify-between text-xl font-bold mt-4 pt-4 border-t border-gray-200">
+        <span>{{ "ORDERS.DETAIL.TOTAL" | translate }}</span>
+        <span>{{ o.total | priceEur }}</span>
+      </div>
+    </div>
+
+    <div *ngIf="o.shipping_info as s" class="bg-white rounded-lg shadow-md p-6 text-sm space-y-1">
+      <h2 class="text-xl font-bold mb-3">{{ "ORDERS.DETAIL.SHIPPING_INFO_TITLE" | translate }}</h2>
+      <p class="font-medium">{{ s.fullName }}</p>
+      <p>{{ s.address }}</p>
+      <p *ngIf="s.address2">{{ s.address2 }}</p>
+      <p>{{ s.postalCode }} {{ s.city }}<span *ngIf="s.province">, {{ s.province }}</span> ({{ s.country_code }})</p>
+      <p *ngIf="s.phone" class="text-gray-500">{{ s.phone }}</p>
+      <p *ngIf="o.notes" class="pt-2 text-gray-600">
+        <span class="font-semibold">{{ "ORDER_TRACKING.NOTES" | translate }}:</span> {{ o.notes }}
+      </p>
+    </div>
+  </div>
+</div>

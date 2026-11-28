@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 
 import { AuthStateService } from '../../core/services/auth-state.service';
 import { CommonModule } from '@angular/common';
+import { VariantBadgeComponent } from '../../shared/components/variant-badge/variant-badge.component';
 import { FormsModule } from '@angular/forms';
 import { PriceEurPipe } from '../../shared/pipes/price-eur.pipe';
 import { Router } from '@angular/router';
@@ -12,7 +13,7 @@ import { environment } from '../../../environments/environment';
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule, FormsModule, PriceEurPipe, TranslateModule],
+  imports: [CommonModule, FormsModule, PriceEurPipe, TranslateModule, VariantBadgeComponent],
   templateUrl: './cart.component.html',
   styleUrls: [],
 })
@@ -63,11 +64,6 @@ removeItem(item: CartItem): void {
   }
 
   proceedToCheckout(): void {
-    if (!this.authStateService.isAuthenticated()) {
-      this.router.navigate(['/login']);
-      return;
-    }
-
     this.router.navigate(['/checkout']);
   }
 

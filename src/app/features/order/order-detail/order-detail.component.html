@@ -84,7 +84,10 @@
             class="w-20 h-20 object-cover rounded"
           >
           <div class="flex-1">
-            <h3 class="font-semibold text-gray-900">{{ item.product?.name || item.product_name }}</h3>
+            <h3 class="font-semibold text-gray-900">
+              {{ item.product?.name || item.product_name }}
+              <app-variant-badge class="ml-1" [variant]="item.variant" />
+            </h3>
 
             <p class="text-sm text-gray-600 mt-1">
               {{ 'ORDERS.PRODUCT_LINE' | translate:{ count: item.quantity, price: (item.price | priceEur) } }}

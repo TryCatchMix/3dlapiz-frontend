@@ -125,7 +125,24 @@
   "DISCOUNT_VALIDATING": "Validating…",
   "DISCOUNT_REMOVE": "Remove",
   "DISCOUNT_APPLIED": "Code {{ code }} applied: {{ percentage }}% off",
-  "DISCOUNT_LINE": "Discount ({{ code }})"
+  "DISCOUNT_LINE": "Discount ({{ code }})",
+    "FIELD_ADDRESS2": "Apartment, suite, floor…",
+    "FIELD_PROVINCE": "State / province",
+    "FIELD_NOTES": "Order notes",
+    "NOTES_PLACEHOLDER": "Delivery instructions, preferred time, etc.",
+    "OPTIONAL": "optional",
+    "ERROR_ADDRESS2_TOO_LONG": "Maximum 120 characters",
+    "ERROR_PROVINCE_REQUIRED": "State / province is required",
+    "ERROR_NOTES_TOO_LONG": "Maximum 500 characters",
+    "TERMS_PREFIX": "I have read and accept the",
+    "TERMS_LINK": "terms and conditions",
+    "TERMS_AND": "and the",
+    "PRIVACY_LINK": "privacy policy",
+    "ERROR_TERMS_REQUIRED": "You must accept the terms and the privacy policy",
+    "GUEST_NOTICE": "You are checking out as a guest. We will send the confirmation and a tracking link to the email you provide.",
+    "GUEST_LOGIN": "Have an account? Log in",
+    "ERROR_GENERIC": "Could not start the payment. Please try again.",
+    "ERROR_TOO_MANY": "Too many attempts. Wait a minute and try again."
 },
 
  "ORDERS": {
@@ -333,5 +350,13 @@
     "GLUE_LABEL": "Gluing",
     "GLUE_TEXT": "Use cyanoacrylate glue only."
   }
-}
+},
+
+  "ORDER_TRACKING": {
+    "NOTES": "Notes",
+    "BACK_HOME": "Back to home",
+    "ERROR_INVALID_LINK": "The order link is not valid.",
+    "ERROR_EXPIRED_LINK": "This link is not valid or has expired. Contact us and we will help you with your order.",
+    "ERROR_LOADING": "Could not load the order. Please try again later."
+  }
 }
